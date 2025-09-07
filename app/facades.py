@@ -15,12 +15,3 @@ class ImageGenerationFacade:
         print("Facade: Retorno do resultado do serviço")
 
         return description
-    
-
-if __name__ == '__main__':
-    print('Teste Facade')
-    
-    test_prompt = 'uma borboleta com capacete de foguete'
-    final_result = ImageGenerationFacade.generate_art(test_prompt)
-    
-    print(final_result)

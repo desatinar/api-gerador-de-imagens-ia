@@ -31,11 +31,3 @@ def generate_image_description(prompt: str) -> str:
     except Exception as e:
         print(f"Erro de comunicação com a Google API: {e}")
         return "Ocorreu um erro ao gerar a descrição da imagem"
-    
-if __name__ == '__main__':
-    print('Rodando teste com IA')
-
-    test_prompt = 'um menino apaixonado pelo seu namorado'
-    description_result = generate_image_description(test_prompt)
-
-    print(description_result)
