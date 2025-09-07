@@ -1,33 +1,43 @@
+import datetime
 import os
-import google.generativeai as genai
+import requests
+from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
-GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+HUGGINGFACE_API_KEY = os.getenv("HUGGINGFACE_API_KEY")
 
-if not GOOGLE_API_KEY:
-    raise ValueError('Chave da API do Google não encontrada. Verifique o arquivo .env.')
+if not HUGGINGFACE_API_KEY:
+    raise ValueError('Chave da API da Hugging Face não encontrada. Verifique o arquivo .env.')
 
-genai.configure(api_key=GOOGLE_API_KEY)
-print("Google Generative AI configurado com sucesso.")
-
-def generate_image_description(prompt: str) -> str:
+def generate_image_from_description(description: str) -> str:
     """
-    Utiliza o modelo Gemini para criar uma descrição e detalhes de uma imagem a partir de um prompt simples.
+    Utiliza o modelo de imagem da Hugging Face para gerar uma imagem a partir de um descrição.
+    Salva localmente e retorna o caminho para o arquivo.
     """
-    print(f'Gerando a descrição do prompt: {prompt}')
+    print(f'Gerando imagem...')
 
-    model = genai.GenerativeModel('gemini-1.5-flash')
-    artistic_instructions = f"Um avatar pixelado no estilo 8-bit, baseado na seguinte ideia: '{prompt}'. Características obrigatórias: 1) Arte digital em pixels com resolução baixa (32x32 ou 64x64 pixels); 2) Cores vibrantes e limitadas (máximo 16 cores); 3) Sombreamento em blocos (dithering); 4) Fundo sólido ou padrão simples; 5) Foco em traços distintivos (cabelo, acessórios, expressão facial). Estilo referência: jogos retrô como Pokémon ou Final Fantasy."
-
-    critic_prompt = f"Imagine uma obra de pixel art que foi criada seguindo exatamente estas instruções: '{artistic_instructions}'. Agora, descreva a imagem resultante com o máximo de detalhes. Descreva o personagem, as cores usadas, o estilo do sombreamento, o fundo e a sensação geral que a arte transmite. Não repita as instruções, apenas descreva a imagem final como se estivesse olhando para ela."
+    API_URL = "https://api-inference.huggingface.co/models/stabilityai/stable-diffusion-xl-base-1.0"
+    headers = {"Authorization": f"Bearer {HUGGINGFACE_API_KEY}"}
+    payload = {"inputs": description}
 
     try:
-        response = model.generate_content(critic_prompt)
-        description = response.text
+        response = requests.post(API_URL, headers=headers, json=payload)
 
-        print('Descrição aprimorada gerada pela IA')
-        return description
+        if response.status_code == 200:    
+            output_dir = Path('generated_images')
+            output_dir.mkdir(exist_ok=True)
+            timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+            image_path = output_dir / f'art_{timestamp}.png'
+
+            with open(image_path, "wb") as f:
+                f.write(response.content)
+
+            print(f'Imagem salva com sucesso em: {image_path}')
+            return str(image_path)
+        else:
+            print(f'Erro da API Hugging Face: {response.status_code} - {response.text}')
+            return None
     except Exception as e:
-        print(f"Erro de comunicação com a Google API: {e}")
-        return "Ocorreu um erro ao gerar a descrição da imagem"
+        print(f'Erro ao fazer requisição para Hugging Face: {e}')
+        return None

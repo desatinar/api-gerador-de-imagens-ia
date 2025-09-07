@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_file
 from app.facades import ImageGenerationFacade
 
 app = Flask(__name__)
@@ -8,7 +8,6 @@ def generate_art_endpoint():
     print('Requisição recebida')
 
     json_data = request.get_json()
-
     if not json_data or "prompt" not in json_data:
         print("Erro - JSON inválido ou 'prompt' ausente")
         return jsonify({'error': 'O corpo da requisição deve ser um JSON com a chave "prompt"'}), 400
@@ -17,10 +16,14 @@ def generate_art_endpoint():
 
     try:
         print(f'Chamando Facade com o prompt: "{prompt}')
-        avatar_description = ImageGenerationFacade.generate_art(prompt)
+        image_path = ImageGenerationFacade.generate_art(prompt)
 
-        return jsonify({"description":  avatar_description}), 200
-    
+        if not image_path:
+            print("API: Erro ao retornar um caminho de imagem.")
+            return jsonify({"error:" "Falha ao gerar imagem"}), 500
+        
+        print(f"Imagem gerada em '{image_path}'. Enviando arquivo para o cliente.")
+        return send_file(image_path, mimetype='image/png')
     except Exception as e:
         print('API: Erro inesperado durante a execução: {e}')
 

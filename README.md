@@ -1,1 +1,0 @@
-# api-gerador-de-imagens-ia
