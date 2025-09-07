@@ -1,14 +1,8 @@
 from flask import Flask, request, jsonify, send_file
 from app.facades import ImageGenerationFacade
-from flask_sqlalchemy import SQLAlchemy
-import os
+from app import create_app
 
-app = Flask(__name__)
-basedir = os.path.abspath(os.path.dirname(__file__))
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'database.db')
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-
-db = SQLAlchemy(app)
+app = create_app()
 
 @app.route("/generate", methods=['POST'])
 def generate_art_endpoint():
